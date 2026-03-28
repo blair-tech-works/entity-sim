@@ -15,6 +15,7 @@ export default function HomePage() {
   const [realElapsed, setRealElapsed] = useState(0);
   const realStartRef = useRef<number>(0);
   const [sliderValue, setSliderValue] = useState(Math.round(maintainRatio * 100));
+  const [showRefs, setShowRefs] = useState(false);
 
   useEffect(() => {
     if (status === 'running') {
@@ -50,57 +51,35 @@ export default function HomePage() {
   const entropyDot = metrics.burden < 30 ? 'active' : metrics.burden < 60 ? 'warn' : 'crit';
 
   return (
-    <main style={{
-      background: '#080a0e',
-      color: '#c9d1d9',
-      fontFamily: "'Space Mono', 'Courier New', monospace",
-      display: 'flex',
-      flexDirection: 'column',
-      height: '100vh',
-      overflow: 'hidden',
-    }}>
-      <header style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 24px',
-        borderBottom: '1px solid #1e2530',
-        background: '#0d1117',
-        flexShrink: 0,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '16px' }}>
+    <main className="sim-main">
+      {/* ── Header ── */}
+      <header className="sim-header">
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
           <span style={{ fontFamily: 'sans-serif', fontWeight: 800, fontSize: '18px', letterSpacing: '0.12em', color: '#e8ff3c', textTransform: 'uppercase' }}>
             ⬡ Entropy
           </span>
-          <span style={{ fontSize: '10px', color: '#4a5568', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          <span className="hidden sm:inline" style={{ fontSize: '10px', color: '#4a5568', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             Software Complexity Simulation — 5yr Horizon
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+        <div className="sim-controls">
           <span style={{ fontSize: '11px', color: '#4a5568' }}>
-            SIMULATED TIME: <span style={{ color: '#e8ff3c', fontWeight: 700 }}>Year {metrics.simYear.toFixed(1)}, Day {metrics.simDay}</span>
+            SIM: <span style={{ color: '#e8ff3c', fontWeight: 700 }}>Y{metrics.simYear.toFixed(1)} D{metrics.simDay}</span>
           </span>
           <span style={{ fontSize: '11px', color: '#4a5568' }}>
-            REAL TIME: <span style={{ color: '#e8ff3c', fontWeight: 700 }}>{mins}:{secs.toString().padStart(2, '0')}</span>
+            REAL: <span style={{ color: '#e8ff3c', fontWeight: 700 }}>{mins}:{secs.toString().padStart(2, '0')}</span>
           </span>
           <button
             onClick={handleStartPause}
+            className="sim-run-btn"
             style={{
-              fontFamily: 'monospace',
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              background: 'transparent',
               color: status === 'running' ? '#ff3c3c' : '#e8ff3c',
               border: `1px solid ${status === 'running' ? '#ff3c3c' : '#e8ff3c'}`,
-              padding: '6px 18px',
-              cursor: 'pointer',
             }}
           >
             {btnLabel}
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="sim-slider-group">
             <span style={{ fontSize: '9px', color: '#4a5568', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
               BUILD
             </span>
@@ -114,11 +93,6 @@ export default function HomePage() {
                 setSliderValue(v);
                 setMaintainRatio(v / 100);
               }}
-              style={{
-                width: 100,
-                accentColor: '#e8ff3c',
-                cursor: 'pointer',
-              }}
             />
             <span style={{ fontSize: '9px', color: '#4a5568', letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
               MAINTAIN
@@ -130,16 +104,10 @@ export default function HomePage() {
         </div>
       </header>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 340px',
-        gridTemplateRows: '1fr 200px',
-        gap: '1px',
-        flex: 1,
-        background: '#1e2530',
-        overflow: 'hidden',
-      }}>
-        <div style={{ background: '#0d1117', position: 'relative', overflow: 'hidden' }}>
+      {/* ── Main layout ── */}
+      <div className="sim-layout">
+        {/* Node graph */}
+        <div className="sim-graph">
           <div style={{ position: 'absolute', top: 12, left: 14, fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#4a5568', zIndex: 2, pointerEvents: 'none' }}>
             NODE GRAPH — SOFTWARE COMPONENTS
           </div>
@@ -161,51 +129,63 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Metrics panel */}
         <div style={{ background: '#0d1117', overflow: 'hidden' }}>
           <MetricsPanel metrics={metrics} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1px', background: '#1e2530' }}>
-          <MiniChart
-            title="Value vs Entropy Over Time"
-            datasets={[
-              { data: history.value, color: '#3cff8a' },
-              { data: history.entropy, color: '#ff8c3c' },
-            ]}
-            crossoverLabel="CROSSOVER"
-          />
-          <MiniChart
-            title="ROI Curve"
-            datasets={[{ data: history.roi, color: '#3cb8ff' }]}
-            showBreakevenLine
-          />
-          <MiniChart
-            title="Maintenance Burden %"
-            datasets={[{ data: history.burden, color: '#ff3c3c' }]}
-            yMax={100}
-            warningLineY={50}
-          />
+        {/* Mini charts row */}
+        <div className="minichart-row">
+          <div style={{ background: '#0d1117', padding: 10, position: 'relative', height: '100%', boxSizing: 'border-box' }}>
+            <div style={{ fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#4a5568', marginBottom: 6 }}>Value vs Entropy Over Time</div>
+            <MiniChart
+              title="Value vs Entropy Over Time"
+              datasets={[
+                { data: history.value, color: '#3cff8a' },
+                { data: history.entropy, color: '#ff8c3c' },
+              ]}
+              crossoverLabel="CROSSOVER"
+            />
+          </div>
+          <div style={{ background: '#0d1117', padding: 10, position: 'relative', height: '100%', boxSizing: 'border-box' }}>
+            <div style={{ fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#4a5568', marginBottom: 6 }}>ROI Curve</div>
+            <MiniChart
+              title="ROI Curve"
+              datasets={[{ data: history.roi, color: '#3cb8ff' }]}
+              showBreakevenLine
+            />
+          </div>
+          <div style={{ background: '#0d1117', padding: 10, position: 'relative', height: '100%', boxSizing: 'border-box' }}>
+            <div style={{ fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#4a5568', marginBottom: 6 }}>Maintenance Burden %</div>
+            <MiniChart
+              title="Maintenance Burden %"
+              datasets={[{ data: history.burden, color: '#ff3c3c' }]}
+              yMax={100}
+              warningLineY={50}
+            />
+          </div>
         </div>
 
-        <EventLog entries={logs} />
+        {/* Event log */}
+        <div className="event-log-container" style={{ padding: '10px 14px', boxSizing: 'border-box' }}>
+          <div style={{ fontSize: '9px', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#4a5568', marginBottom: 8 }}>Event Log</div>
+          <EventLog entries={logs} />
+        </div>
       </div>
 
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 20,
-        padding: '6px 24px',
-        borderTop: '1px solid #1e2530',
-        background: '#0d1117',
-        flexShrink: 0,
-        fontSize: '9px',
-        letterSpacing: '0.1em',
-        textTransform: 'uppercase',
-      }}>
+      {/* ── Research references toggle ── */}
+      <div className="sim-references">
+        <button onClick={() => setShowRefs(!showRefs)}>
+          {showRefs ? '▾' : '▸'} Research References
+        </button>
+      </div>
+
+      {/* ── Status bar ── */}
+      <div className="sim-statusbar">
         <StatusItem dot={status === 'running' ? 'active' : status === 'paused' ? 'warn' : 'idle'} label={status.toUpperCase()} />
         <StatusItem dot={roiDot} label={`ROI: ${metrics.roi >= 1.5 ? 'POSITIVE' : metrics.roi >= 1.0 ? 'MARGINAL' : 'NEGATIVE'} (${metrics.roi.toFixed(1)}x)`} />
         <StatusItem dot={entropyDot} label={`ENTROPY: ${metrics.burden < 30 ? 'NOMINAL' : metrics.burden < 60 ? 'ELEVATED' : 'CRITICAL'}`} />
-        <span style={{ marginLeft: 'auto', color: '#4a5568' }}>ENTROPY SIMULATION v1.0 — SOFTWARE ENTROPY MODEL</span>
+        <span className="hidden md:inline" style={{ marginLeft: 'auto', color: '#4a5568' }}>ENTROPY SIMULATION v1.1.0 — SOFTWARE ENTROPY MODEL</span>
       </div>
     </main>
   );
